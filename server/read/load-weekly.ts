@@ -4,7 +4,7 @@ import { mapWeekDataToFantasyStats } from '../../shared/stats-mapper'
 import { readUnits, writePlayers } from '../dbs/main'
 
 // READ IN Weekly STATS
-export const loadWeeklyStats = async (maxWeeks: number, year: number) => {
+export const loadWeeklyStats = async (maxWeeks: number, year: string) => {
     console.log('Loading weekly stats')
 
     const baseUrl = `https://api.sleeper.app/v1/stats/nfl/regular/${year}`

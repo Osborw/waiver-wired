@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { LeagueInfo, getLeaguesByUserId, getUserIdByUsername } from '../server/getIndex'
+import { LeagueInfo, getCurrentNFLState, getLeaguesByUserId, getUserIdByUsername } from '../server/getIndex'
 import { Link } from 'react-router'
 import s from './home.module.scss'
 
@@ -22,7 +22,8 @@ export const Home = () => {
       return
     }
 
-    const leagues = await getLeaguesByUserId(searchedUserId)
+    const currentNFLState = await getCurrentNFLState()
+    const leagues = await getLeaguesByUserId(searchedUserId, currentNFLState.year)
 
     if(!leagues || leagues.length < 1) {
       setSearchError(`No Leagues found for User "${usernameSearch}"`)

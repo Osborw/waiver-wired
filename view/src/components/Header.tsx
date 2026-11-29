@@ -4,12 +4,13 @@ import s from './Header.module.scss'
 
 interface HeaderProps {
   leagueName: string,
+  week?: number
   setPage: Dispatch<React.SetStateAction<Page>>
 }
 
-export const Header = ({leagueName, setPage}: HeaderProps) => (
+export const Header = ({leagueName, week, setPage}: HeaderProps) => (
   <div className={s.header}>
-    <h2>{leagueName}</h2>
+    <h2>{`${leagueName} - Week ${week}`}</h2>
     <div className={s.tabs}>
       <a onClick={() => setPage(Page.PLAYERS)}>
         Players 
