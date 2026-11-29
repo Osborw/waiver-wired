@@ -1,9 +1,21 @@
 import { LeagueReturn } from '../../../shared/api-types'
 
-export const getLeague = async (leagueId: string, userId: string) => {
-  const res = await fetch(`http://localhost:3001/league/${leagueId}/${userId}`)
+export const getLeague = async (leagueId: string, userId: string, week: number) => {
+  const res = await fetch(`/api/league/${leagueId}/${userId}/${week}`)
   const data: LeagueReturn = await res.json()
   return data
+}
+
+interface GetNFLStateReturn {
+  week: number
+  season: string
+}
+
+export const getCurrentNFLState = async () => {
+  const res = await fetch(`https://api.sleeper.app/v1/state/nfl`)
+  const data: GetNFLStateReturn = await res.json()
+
+  return { year: data.season, week: data.week }
 }
 
 interface GetLeaguesByUserIdReturn {
@@ -18,16 +30,14 @@ export interface LeagueInfo {
   avatar: string
 }
 
-export const getLeaguesByUserId = async (userId: string): Promise<LeagueInfo[]> => {
-  //TODO: Make this by env or something
-  const season = '2025'
-  const res = await fetch(`https://api.sleeper.app/v1/user/${userId}/leagues/nfl/${season}`)
+export const getLeaguesByUserId = async (userId: string, year: string): Promise<LeagueInfo[]> => {
+  const res = await fetch(`https://api.sleeper.app/v1/user/${userId}/leagues/nfl/${year}`)
   const data: GetLeaguesByUserIdReturn[] = await res.json()
 
-  const leagues: LeagueInfo[] = data.map(league => ({
+  const leagues: LeagueInfo[] = data.map((league) => ({
     leagueId: league.league_id,
     name: league.name,
-    avatar: league.avatar
+    avatar: league.avatar,
   }))
 
   return leagues
@@ -41,6 +51,6 @@ interface GetUserFromSleeperReturn {
 export const getUserIdByUsername = async (username: string) => {
   const res = await fetch(`https://api.sleeper.app/v1/user/${username}`)
   const data: GetUserFromSleeperReturn = await res.json()
-  const userId = data?.user_id 
-  return userId 
+  const userId = data?.user_id
+  return userId
 }

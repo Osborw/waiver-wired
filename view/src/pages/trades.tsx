@@ -1,144 +1,106 @@
-import React, { useState } from 'react'
-import { SleeperPosition, Trade } from '../../../shared/types'
-import { styled } from 'styled-components'
-
-const TradeDiv = styled.div`
-  display: flex;
-  flex-direction: row;
-  margin-bottom: 20px;
-  border-style: solid;
-  border-width: 1px;
-  width: 70%;
-`
-
-const PlayerDiv = styled.div`
-  display: flex;
-  flex-direction: column;
-  border-style: solid;
-  border-width: 1px;
-  width: 55%;
-`
-
-const PlayerListDiv = styled.div`
-  margin: 5px;
-`
-
-const IconDiv = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 10%;
-`
-
-const ImprovementDiv = styled.div`
-  display: flex;
-  justify-content: center;
-  border-style: solid;
-  border-width: 1px;
-`
-
-const NameDiv = styled.div`
-  margin: 2px;
-`
-
-const OwnerIdDiv = styled.div`
-  display: flex;
-  flex-direction: row;
-`
-
-const PositionColor = styled.span<{ color?: string }>`
-  color: ${(props) => props.color || 'black'};
-`
-
-const colorByPosition = (position: SleeperPosition) => {
-  if (position === SleeperPosition.QB) return 'red'
-  if (position === SleeperPosition.RB) return 'green'
-  if (position === SleeperPosition.WR) return 'blue'
-  if (position === SleeperPosition.TE) return 'orange'
-  if (position === SleeperPosition.K) return 'purple'
-  if (position === SleeperPosition.DEF) return 'brown'
-}
-
-const getOwners = (trades: Trade[]) => {
-  const owners = trades.map((t) => t.team2Owner)
-  return Array.from(new Set(owners))
-}
+import React, { useEffect, useState } from 'react'
+import { CalculatedPlayer, Roster, SearchPosition } from '../../../shared/types'
+import { RosterList } from '../components/trades/RosterList'
+import { OfferList } from '../components/trades/OfferList'
+import s from './trades.module.scss'
+import { TradeRoom, TradeRoomPartnerId, createTradeRoom } from '../logic/trade/trade-room'
+import { addPlayerToRemaining, addPlayerToTradeRoster, removePlayerFromRemaining, removePlayerFromTradeRoster } from '../logic/trade/base-trade-roster'
 
 interface TradesProps {
-  trades: Trade[]
+  rosters: Roster[]
+  userId: string
+  leagueRosterSpots: SearchPosition[]
 }
 
-export const Trades = ({trades}: TradesProps) => {
-  const filteredTrades = trades.filter(t => !t.team2Players.find(p => p.fantasyPositions[0] === SleeperPosition.DEF))
-  const owners = getOwners(filteredTrades)
-  const [expanded, setExpanded] = useState<string[]>([])
+export const Trades = ({ rosters, userId, leagueRosterSpots }: TradesProps) => {
+  const [tradeRooms, setTradeRooms] = useState<Map<TradeRoomPartnerId, TradeRoom>>()
+  const [selectedTradeRoom, setSelectedTradeRoom] = useState<TradeRoom>()
 
-  const toggleExpanded = (ownerId: string) => {
-    if (expanded.includes(ownerId)) {
-      const copyExpanded = [...expanded]
-      const idx = expanded.findIndex((id) => id === ownerId)
-      copyExpanded.splice(idx, 1)
-      setExpanded(copyExpanded)
-    } else {
-      setExpanded([...expanded, ownerId])
+  const initTradeRooms = () => {
+    const userRoster = rosters.find((roster) => roster.ownerId === userId)
+
+    if (!userRoster) {
+      console.error('No user roster available! Cannot initiate trade screen')
+      return
     }
+
+    const newTradeRooms = new Map<TradeRoomPartnerId, TradeRoom>()
+    rosters.forEach((roster) => {
+      if (roster.ownerId === userId) return
+      const newTradeRoom = createTradeRoom(userRoster, roster, leagueRosterSpots)
+      newTradeRooms.set(roster.ownerId, newTradeRoom)
+    })
+
+    setTradeRooms(newTradeRooms)
+    const firstTradeRoom = newTradeRooms.values().next().value
+    setSelectedTradeRoom(firstTradeRoom)
   }
 
+  const changeTradeRooms = (ownerId: string) => {
+    const newTradeRoom = tradeRooms?.get(ownerId)
+    setSelectedTradeRoom(newTradeRoom)
+  }
+
+  useEffect(() => initTradeRooms(), [])
+
+  const addPlayerToOfferList = (tradeRoom: TradeRoom, player: CalculatedPlayer, ownerId: string) => {
+    const isUser = ownerId === tradeRoom.userOwnerId
+    const tradeRoster = isUser ? tradeRoom.userTradeRoster : tradeRoom.partnerTradeRoster
+    const oppTradeRoster = isUser ? tradeRoom.partnerTradeRoster : tradeRoom.userTradeRoster
+
+    //edit trade rosters to include/exclude that player
+    removePlayerFromTradeRoster(tradeRoster, player, tradeRoom.leagueRosterSpots)
+    removePlayerFromRemaining(tradeRoster, player, tradeRoom.leagueRosterSpots)
+    addPlayerToTradeRoster(oppTradeRoster, player, tradeRoom.leagueRosterSpots)
+
+    //Add player to offer list
+    if (isUser) tradeRoom.userOfferedPlayers.push(player)
+    else tradeRoom.partnerOfferedPlayers.push(player)
+
+    console.log('do the thing')
+    setSelectedTradeRoom(structuredClone(tradeRoom))
+  }
+
+  const removePlayerFromOfferList = (tradeRoom: TradeRoom, player: CalculatedPlayer, ownerId: string) => {
+    const isUser = ownerId === tradeRoom.userOwnerId
+    const tradeRoster = isUser ? tradeRoom.userTradeRoster : tradeRoom.partnerTradeRoster
+    const oppTradeRoster = isUser ? tradeRoom.partnerTradeRoster : tradeRoom.userTradeRoster
+
+    //edit trade rosters to include/exclude that player
+    removePlayerFromTradeRoster(oppTradeRoster, player, tradeRoom.leagueRosterSpots)
+    addPlayerToTradeRoster(tradeRoster, player, tradeRoom.leagueRosterSpots)
+    addPlayerToRemaining(tradeRoster, player, tradeRoom.leagueRosterSpots)
+
+    //Remove player from offer list
+    if (isUser) tradeRoom.userOfferedPlayers = tradeRoom.userOfferedPlayers.filter((p) => p.id !== player.id)
+    else tradeRoom.partnerOfferedPlayers = tradeRoom.partnerOfferedPlayers.filter((p) => p.id !== player.id)
+    console.log('do the thing')
+    setSelectedTradeRoom(structuredClone(tradeRoom))
+  }
+
+  if (!selectedTradeRoom) return <div>No selected Trade Room</div>
+
   return (
-    <div>
-      <h2> Trades </h2>
-      <div>
-        {owners.map((ownerId) => {
-          const isExpanded = expanded.includes(ownerId)
-          const size = isExpanded ? 100 : 1
-          return (
-            <div>
-              <OwnerIdDiv>
-                <h3>{ownerId}</h3>
-                <div style={{ display: 'flex', alignItems: 'center', margin: '5px' }}>
-                  <button onClick={() => toggleExpanded(ownerId)}>{isExpanded ? '-' : '+'}</button>
-                </div>
-              </OwnerIdDiv>
-              {filteredTrades
-                .filter((t) => t.team2Owner === ownerId)
-                .slice(0, size)
-                .map((t) => {
-                  return (
-                    <TradeDiv>
-                      <PlayerDiv>
-                        <ImprovementDiv>{t.team1Improvement.toFixed(1)}</ImprovementDiv>
-                        <PlayerListDiv>
-                          {t.team1Players.map((p) => (
-                            <NameDiv>
-                              <PositionColor
-                                color={colorByPosition(p.fantasyPositions[0])}
-                              >{`${p.fantasyPositions[0]}`}</PositionColor>
-                              {` - ${p.fullName} - ${p.fiveWeekMetrics.avgPoints.toFixed(2)}`}
-                            </NameDiv>
-                          ))}
-                        </PlayerListDiv>
-                      </PlayerDiv>
-                      <IconDiv>
-                        <ImprovementDiv>{`<--->`}</ImprovementDiv>
-                      </IconDiv>
-                      <PlayerDiv>
-                        <ImprovementDiv>{t.team2Improvement.toFixed(1)}</ImprovementDiv>
-                        <PlayerListDiv>
-                          {t.team2Players.map((p) => (
-                            <NameDiv>
-                              <PositionColor
-                                color={colorByPosition(p.fantasyPositions[0])}
-                              >{`${p.fantasyPositions[0]}`}</PositionColor>
-                              {` - ${p.fullName} - ${p.fiveWeekMetrics.avgPoints.toFixed(2)}`}
-                            </NameDiv>
-                          ))}
-                        </PlayerListDiv>
-                      </PlayerDiv>
-                    </TradeDiv>
-                  )
-                })}
-            </div>
-          )
-        })}
+    <div className={s.trade_screen}>
+      <h2>Trade Builder</h2>
+      <div className={s.trade_builder}>
+        <RosterList ownerId={userId} tradeRoom={selectedTradeRoom} leagueRosterSpots={leagueRosterSpots} addPlayerToOfferList={addPlayerToOfferList} />
+        <OfferList ownerId={userId} tradeRoom={selectedTradeRoom} leagueRosterSpots={leagueRosterSpots} removePlayerFromOfferList={removePlayerFromOfferList} />
+        <div className={s.arrow}>{'<-->'}</div>
+        <OfferList
+          ownerId={selectedTradeRoom.partnerOwnerId}
+          tradeRoom={selectedTradeRoom}
+          leagueRosterSpots={leagueRosterSpots}
+          removePlayerFromOfferList={removePlayerFromOfferList}
+        />
+        <RosterList
+          ownerId={selectedTradeRoom.partnerOwnerId}
+          tradeRoom={selectedTradeRoom}
+          changeTradeRooms={changeTradeRooms}
+          allTradeRooms={tradeRooms ? Array.from(tradeRooms.values()) : undefined}
+          leagueRosterSpots={leagueRosterSpots}
+          addPlayerToOfferList={addPlayerToOfferList}
+        />
       </div>
     </div>
   )

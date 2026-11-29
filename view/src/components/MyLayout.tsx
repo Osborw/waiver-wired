@@ -1,25 +1,20 @@
 import React, { ReactNode, Dispatch } from 'react';
-import Header from './Header';
+import { Header } from './Header';
 import { Page } from '../pages/league';
-import styled from 'styled-components';
+import s from './MyLayout.module.scss'
 
-const LayoutDiv = styled.div`
-  margin-left: 20px;
-  margin-right: 20px;
-  padding-left: 20px;
-  padding-right: 20px;
-`
 interface LayoutProps {
   leagueName: string
+  week?: number
   setPage: Dispatch<React.SetStateAction<Page>>
   children: ReactNode 
 }
 
 const Layout = (props: LayoutProps) => (
-  <LayoutDiv>
-    <Header leagueName={props.leagueName} setPage={props.setPage}/>
+  <div className={s.layout}>
+    <Header leagueName={props.leagueName} week={props.week} setPage={props.setPage}/>
     {props && props.children}
-  </LayoutDiv>
+  </div>
 );
 
 export default Layout;
