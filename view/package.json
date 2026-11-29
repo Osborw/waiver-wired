@@ -26,6 +26,6 @@
     "react-dom": "^18.3.1",
     "react-router": "7.5.2",
     "recharts": "2.15.3",
-    "styled-components": "6.1.18"
+    "styled-components": "6.7.0"
   }
 }
