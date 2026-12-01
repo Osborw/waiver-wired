@@ -19,8 +19,7 @@ fastify.register(cors, {
 
 fastify.get(
   '/league/:leagueid/:userid/:week',
-  async (request: any, reply: any): Promise<LeagueReturn> => {
-
+  async (request: any, reply: any): Promise<LeagueReturn | undefined> => {
     /**
      * TODO: This call should get a uuid value (perhaps with leagueId, userId)
      * So that, on any error, we can tell the user to send this UUID to me
@@ -35,84 +34,93 @@ fastify.get(
 
     // Make all network calls and form primitive objects
     // TODO: Maybe so we don't spam the sleeper api, we can send the league metadata from the frontend?
-    const [sleeperRules, sleeperPlayers, sleeperRosters, sleeperUserMetadata] =
-      await Promise.all([
+    try {
+      const [
+        sleeperRules,
+        sleeperPlayers,
+        sleeperRosters,
+        sleeperUserMetadata,
+      ] = await Promise.all([
         await getLeagueRules(leagueId),
         await readPlayers(),
         await getRosters(leagueId),
         await getUserMetatdata(leagueId),
       ])
 
-    const {
-      leagueName,
-      leagueRosterSpots,
-      leagueValidRosterPositions,
-      leagueScoringSettings,
-    } = sleeperRules
+      const {
+        leagueName,
+        leagueRosterSpots,
+        leagueValidRosterPositions,
+        leagueScoringSettings,
+      } = sleeperRules
 
-    const leagueInfo: LeagueInfo = {
-      leagueId,
-      leagueName,
-      rosterSpots: leagueRosterSpots,
-      validRosterPositions: leagueValidRosterPositions
-    }
-
-    /*****************************
-     * Form more complex objects *
-     *****************************/
-
-    const calculatedPlayers = await makePlayers({
-      endWeek: week,
-      players: sleeperPlayers,
-      leagueScoringSettings: leagueScoringSettings,
-      rosteredPlayers: sleeperRosters,
-    })
-
-    const playersReturn: TopPlayerReturn[] = []
-
-    //topX YTD and topX 5weeks
-    leagueValidRosterPositions.map((pos) => {
-      //get topPlayers for season
-      //get topPlayers for 5 weeks
-      const topPlayers = makeTopPlayers({
-        position: pos,
-        players: calculatedPlayers,
-        timeFrame: TimeFrame.Season,
-      })
-      const top5WeekPlayers = makeTopPlayers({
-        position: pos,
-        players: calculatedPlayers,
-        timeFrame: TimeFrame.FiveWeek,
-      })
-
-      const positionsObject: TopPlayerReturn = {
-        position: pos,
-        topPlayers,
-        top5WeekPlayers,
+      const leagueInfo: LeagueInfo = {
+        leagueId,
+        leagueName,
+        rosterSpots: leagueRosterSpots,
+        validRosterPositions: leagueValidRosterPositions,
       }
 
-      playersReturn.push(positionsObject)
-    })
+      /*****************************
+       * Form more complex objects *
+       *****************************/
 
-    //get rosters
-    const rosters = await makeRosters({
-      players: calculatedPlayers,
-      leagueRosterSpots,
-      leagueValidRosterPositions,
-      sleeperUserMetadata,
-    })
+      const calculatedPlayers = await makePlayers({
+        endWeek: week,
+        players: sleeperPlayers,
+        leagueScoringSettings: leagueScoringSettings,
+        rosteredPlayers: sleeperRosters,
+      })
 
-    //get trades
-    // const trades = getTrades(rosters, leagueRosterSpots, userId)
+      const playersReturn: TopPlayerReturn[] = []
 
-    const ret: LeagueReturn = {
-      players: playersReturn,
-      league: leagueInfo,
-      rosters,
+      //topX YTD and topX 5weeks
+      leagueValidRosterPositions.map((pos) => {
+        //get topPlayers for season
+        //get topPlayers for 5 weeks
+        const topPlayers = makeTopPlayers({
+          position: pos,
+          players: calculatedPlayers,
+          timeFrame: TimeFrame.Season,
+        })
+        const top5WeekPlayers = makeTopPlayers({
+          position: pos,
+          players: calculatedPlayers,
+          timeFrame: TimeFrame.FiveWeek,
+        })
+
+        const positionsObject: TopPlayerReturn = {
+          position: pos,
+          topPlayers,
+          top5WeekPlayers,
+        }
+
+        playersReturn.push(positionsObject)
+      })
+
+      //get rosters
+      const rosters = await makeRosters({
+        players: calculatedPlayers,
+        leagueRosterSpots,
+        leagueValidRosterPositions,
+        sleeperUserMetadata,
+      })
+
+      //get trades
+      // const trades = getTrades(rosters, leagueRosterSpots, userId)
+
+      const ret: LeagueReturn = {
+        players: playersReturn,
+        league: leagueInfo,
+        rosters,
+      }
+
+      reply.code(200)
+      return ret
+    } catch (err) {
+      console.error('Error accessing the league, returning 500', err)
+      reply.code(500)
     }
-
-    reply.code(200)
-    return ret
   },
 )
 
