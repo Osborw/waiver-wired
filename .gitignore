@@ -1,5 +1,6 @@
 node_modules
 .next
 server/files/
+server/dbs/files/
 .env
 build/

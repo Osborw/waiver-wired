@@ -8,6 +8,7 @@ export const getLeague = async (leagueId: string, userId: string, week: number) 
 
 interface GetNFLStateReturn {
   week: number
+  display_week: number
   season: string
 }
 
@@ -15,7 +16,7 @@ export const getCurrentNFLState = async () => {
   const res = await fetch(`https://api.sleeper.app/v1/state/nfl`)
   const data: GetNFLStateReturn = await res.json()
 
-  return { year: data.season, week: data.week }
+  return { year: data.season, week: data.display_week }
 }
 
 interface GetLeaguesByUserIdReturn {
