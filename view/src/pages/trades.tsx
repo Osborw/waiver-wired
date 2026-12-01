@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalculatedPlayer, Roster, SearchPosition } from '../../../shared/types'
 import { RosterList } from '../components/trades/RosterList'
 import { OfferList } from '../components/trades/OfferList'

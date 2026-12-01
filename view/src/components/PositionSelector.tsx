@@ -1,4 +1,3 @@
-import React from 'react'
 import { SearchPosition } from "../../../shared/types";
 import s from './PositionSelector.module.scss'
 

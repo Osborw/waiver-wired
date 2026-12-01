@@ -1,4 +1,3 @@
-import React from 'react'
 import IndividualGraph from './IndividualGraph'
 import { useState, useEffect } from 'react'
 import { SearchPosition, SleeperPosition, TimeFrame, WeeklyStats } from '../../../shared/types'

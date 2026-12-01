@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LeagueInfo, getCurrentNFLState, getLeaguesByUserId, getUserIdByUsername } from '../server/getIndex'
 import { Link } from 'react-router'
 import s from './home.module.scss'

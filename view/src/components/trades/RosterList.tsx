@@ -1,4 +1,3 @@
-import React from 'react'
 import { CalculatedPlayer, SearchPosition, SleeperPosition } from '../../../../shared/types'
 import { PlayerTile } from './PlayerTile'
 import s from './RosterList.module.scss'

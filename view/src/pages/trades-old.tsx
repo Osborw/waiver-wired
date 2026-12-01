@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { SleeperPosition, Trade } from '../../../shared/types'
 import { styled } from 'styled-components'
 

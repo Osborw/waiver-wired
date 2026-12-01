@@ -1,4 +1,3 @@
-import React from 'react'
 import s from './GraphTooltip.module.scss'
 
 export const IndividualGraphTooltip = (props: any) => {

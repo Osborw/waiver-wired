@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import PositionSelector from '../components/PositionSelector'
 import { TimeFrameSelector } from '../components/TimeFrameSelector'
 import { ViewSelector, View } from '../components/ViewSelector'

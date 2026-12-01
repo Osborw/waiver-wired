@@ -1,4 +1,3 @@
-import React from 'react'
 import { TieredPlayer, SearchPosition, Roster, TimeFrame } from '../../../shared/types'
 import { convertSearchPositionToSleeperPosition, isFlexPosition } from '../../../shared/position-logic'
 import { RosterRow, RosterTitleRow, Row, TitleRow } from './Row'

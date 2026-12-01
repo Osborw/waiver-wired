@@ -1,4 +1,3 @@
-import React from 'react'
 import { TimeFrame } from "../../../shared/types";
 
 const linkStyle = {

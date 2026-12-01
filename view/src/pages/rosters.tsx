@@ -1,4 +1,3 @@
-import React from 'react'
 import { RosterTable } from '../components/PlayerTable'
 import { Roster, RosterStat } from '../../../shared/types'
 import s from './rosters.module.scss'

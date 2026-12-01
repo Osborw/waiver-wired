@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import Layout from '../components/MyLayout'
 import { getCurrentNFLState, getLeague } from '../server/getIndex'
 import { LeagueInfo, Roster } from '../../../shared/types'

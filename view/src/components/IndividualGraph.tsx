@@ -1,4 +1,3 @@
-import React from 'react'
 import { Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, ComposedChart } from 'recharts'
 import { IndividualGraphTooltip } from './GraphTooltip'
 import { SearchPosition, TimeFrame, WeeklyStats } from '../../../shared/types'

@@ -1,4 +1,3 @@
-import React from 'react'
 import { CalculatedPlayer, SearchPosition } from '../../../../shared/types'
 import { PlayerTile } from './PlayerTile'
 import s from './OfferList.module.scss'

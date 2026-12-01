@@ -1,4 +1,3 @@
-import React from 'react'
 import { CalculatedPlayer, SearchPosition, TempRoster } from '../../../../shared/types'
 import { createTempRoster } from '../../logic/roster-logic'
 import s from './PlayerTile.module.scss'
